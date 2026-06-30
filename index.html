@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>COD FAD · SF Rank · India Map</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<style>
+  :root{
+    --teal:#0f5a4a;--teal2:#0a4639;--ink:#1f2a28;--muted:#6b7a76;--line:#e6ebe8;
+    --bg:#f4f6f5;--panel:#fff;--yellow:#d5d226;--radius:14px;
+    --r1:#2e8b57;--r2:#e6cf57;--r3:#e98c80;--r4:#c0392b;--grey:#d9dedb;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+       font-family:Calibri,"Segoe UI",system-ui,sans-serif;font-size:14px}
+  .wrap{max-width:1680px;margin:0 auto;padding:18px}
+  .hdr{background:linear-gradient(120deg,var(--teal),var(--teal2));color:#fff;
+       border-radius:var(--radius);padding:18px 22px;display:flex;align-items:center;
+       justify-content:space-between;box-shadow:0 4px 18px rgba(0,0,0,.12)}
+  .hdr .left{display:flex;align-items:center;gap:16px}
+  .logo{background:#fff;border-radius:9px;padding:6px 12px;display:flex;align-items:center}
+  .hdr h1{margin:0;font-size:21px;font-weight:800}
+  .hdr .sub{margin-top:3px;font-size:12.5px;opacity:.86}
+  .pill{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);
+        padding:8px 14px;border-radius:9px;font-size:12.5px;font-weight:700}
+  .controls{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:16px 2px}
+  .lbl{font-size:11px;font-weight:800;letter-spacing:.8px;color:var(--muted)}
+  .export{background:var(--yellow);border:0;border-radius:9px;padding:9px 16px;font-weight:800;
+          color:#5b5a10;cursor:pointer;font-size:13px}
+  .grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:18px;margin-top:8px}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+         box-shadow:0 2px 10px rgba(0,0,0,.04)}
+  .ptitle{font-weight:800;font-size:15px;padding:14px 18px 0}
+  #map{height:680px;border-radius:var(--radius);margin:12px;background:#eef1f0}
+  .legend{margin:0 18px 16px;font-size:12px}
+  .legend .t{font-weight:800;letter-spacing:.5px;color:var(--muted);margin-bottom:6px}
+  .legend .row{display:flex;align-items:center;gap:8px;margin:3px 0}
+  .sw{width:16px;height:16px;border-radius:4px;display:inline-block}
+  .rhead{padding:16px 18px 4px}
+  .rhead h2{margin:0;font-size:17px;font-weight:800}
+  .rhead .meta{color:var(--muted);font-size:12.5px;margin-top:2px}
+  .avg{display:flex;gap:10px;padding:10px 18px;flex-wrap:wrap}
+  .achip{background:#fafcfb;border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:12.5px}
+  .achip b{font-size:15px}
+  table{width:100%;border-collapse:collapse}
+  thead th{background:var(--teal);color:#fff;text-align:right;padding:9px 12px;font-size:12px;
+           font-weight:800;position:sticky;top:0;cursor:pointer}
+  thead th:first-child{text-align:left}
+  tbody td{padding:8px 12px;text-align:right;border-bottom:1px solid var(--line);font-size:12.5px}
+  tbody td:first-child{text-align:left;font-weight:700}
+  tbody tr:hover{background:#f6faf8}
+  .rk{display:inline-block;width:20px;height:20px;line-height:20px;text-align:center;
+      border-radius:5px;color:#fff;font-weight:800;font-size:11px}
+  .sfcell{font-weight:800}
+  .tbl-scroll{max-height:600px;overflow:auto;border-radius:0 0 var(--radius) var(--radius)}
+  .foot{color:var(--muted);font-size:12px;margin:14px 4px}
+  .lbl-tip{background:rgba(255,255,255,.95);border:1px solid var(--line);border-radius:8px;
+           padding:8px 10px;font-size:12px;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+  .lbl-tip table{border-collapse:collapse}
+  .lbl-tip td{padding:1px 6px;text-align:right}
+  .lbl-tip td:first-child{text-align:left;font-weight:700}
+  .map-num{background:transparent;border:0;font-weight:800;color:#1f2a28;font-size:13px;
+           text-shadow:0 0 3px #fff,0 0 3px #fff}
+  @media(max-width:1100px){.grid{grid-template-columns:1fr}#map{height:440px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hdr">
+    <div class="left">
+      <div class="logo">
+        <img src="logo.svg" alt="Shadowfax" style="height:30px;display:block">
+      </div>
+      <div>
+        <h1 id="title">COD FAD · India Map</h1>
+        <div class="sub" id="subtitle">—</div>
+      </div>
+    </div>
+    <div class="pill">State colour &amp; number = SF rank vs VM · DH · XB</div>
+  </div>
+
+  <div class="controls">
+    <span class="lbl">Hover a state for VM / SF / DH / XB · % and rank</span>
+    <span style="flex:1"></span>
+    <button class="export" id="exportBtn">Export PNG ▾</button>
+  </div>
+
+  <div class="grid">
+    <div class="panel">
+      <div class="ptitle">India · SF rank</div>
+      <div id="map"></div>
+      <div class="legend">
+        <div class="t">SF RANK (among VM · SF · DH · XB)</div>
+        <div class="row"><span class="sw" style="background:var(--r1)"></span>Rank 1 · SF highest FAD %</div>
+        <div class="row"><span class="sw" style="background:var(--r2)"></span>Rank 2</div>
+        <div class="row"><span class="sw" style="background:var(--r3)"></span>Rank 3</div>
+        <div class="row"><span class="sw" style="background:var(--r4)"></span>Rank 4 · SF lowest FAD %</div>
+        <div class="row"><span class="sw" style="background:var(--grey)"></span>No SF data</div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="rhead">
+        <h2>State ranking · Shadowfax (SF)</h2>
+        <div class="meta" id="rMeta">—</div>
+      </div>
+      <div class="avg" id="avgRow"></div>
+      <div class="tbl-scroll">
+        <table>
+          <thead><tr>
+            <th data-s="state">State</th>
+            <th data-s="VM">VM %</th>
+            <th data-s="SF">SF %</th>
+            <th data-s="DH">DH %</th>
+            <th data-s="XB">XB %</th>
+            <th data-s="sf_rank">SF rank ▴</th>
+          </tr></thead>
+          <tbody id="tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="foot" id="foot">Source: Weekly_Report.xlsx · COD FAD = first-attempt delivery %.</div>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const GEO_URL = "https://raw.githubusercontent.com/geohacker/india/master/state/india_telengana.geojson";
+const RC = {1:'#2e8b57',2:'#e6cf57',3:'#e98c80',4:'#c0392b'};
+function normKey(s){return (s||'').toLowerCase().replace(/&/g,'and').replace(/[^a-z]/g,'');}
+const FIX={orissa:'odisha',pondicherry:'puducherry',nctofdelhi:'delhi'};
+let D=null,map,geoLayer,sort={k:'sf_rank',dir:1};
+
+fetch('fad_data.json').then(r=>r.json()).then(d=>{
+  D=d;
+  document.getElementById('title').textContent=d.meta.title+' · India Map';
+  document.getElementById('subtitle').textContent=d.meta.subtitle;
+  const a=d.meta.avg;
+  document.getElementById('avgRow').innerHTML='<span class="lbl" style="align-self:center">National avg</span>'+
+    ['VM','SF','DH','XB'].map(c=>`<div class="achip">${c} <b>${a[c]}%</b></div>`).join('');
+  document.getElementById('rMeta').textContent=Object.keys(d.states).length+' states · click a column to sort';
+  initMap(); wire(); renderTable();
+});
+
+function noData(s){return D.states[s].pct.SF===0;}
+function colorFor(s){ if(noData(s)) return '#d9dedb'; return RC[D.states[s].sf_rank]; }
+
+function renderTable(){
+  const rows=Object.entries(D.states).map(([nm,o])=>({state:nm,...o.pct,sf_rank:o.sf_rank,_r:o.rank,_nd:o.pct.SF===0}));
+  rows.sort((a,b)=>{const k=sort.k;
+    if(k==='state') return a.state.localeCompare(b.state)*sort.dir;
+    return ((a[k]>b[k]?1:a[k]<b[k]?-1:0))*sort.dir;});
+  const tb=document.getElementById('tbody');tb.innerHTML='';
+  for(const r of rows){
+    const sfBadge = r._nd?'<span style="color:#9aa">—</span>'
+      :`<span class="rk" style="background:${RC[r.sf_rank]}">${r.sf_rank}</span>`;
+    const cell=(c)=>{const rk=r._r[c];const col=RC[rk]||'#888';
+      return `<td><span style="color:${col};font-weight:700">${r[c]?r[c].toFixed(2)+'%':'—'}</span></td>`;};
+    tb.innerHTML+=`<tr><td>${r.state}</td>${cell('VM')}<td class="sfcell"><span style="color:${r._nd?'#9aa':RC[r.sf_rank]}">${r.SF?r.SF.toFixed(2)+'%':'—'}</span></td>${cell('DH')}${cell('XB')}<td>${sfBadge}</td></tr>`;
+  }
+}
+
+function initMap(){
+  map=L.map('map',{zoomControl:true,attributionControl:false}).setView([22.5,82],4.4);
+  fetch(GEO_URL).then(r=>r.json()).then(gj=>{window.__GEO=gj;paint();})
+    .catch(()=>{document.getElementById('foot').innerHTML+=' · (map boundaries failed to load — table still works)';});
+}
+function paint(){
+  if(!window.__GEO)return;
+  const byKey={};Object.keys(D.states).forEach(s=>byKey[normKey(s)]=s);
+  if(geoLayer)map.removeLayer(geoLayer);
+  geoLayer=L.geoJSON(window.__GEO,{
+    style:f=>{let k=normKey(f.properties.NAME_1||f.properties.ST_NM||f.properties.name||'');
+      k=FIX[k]||k;const s=byKey[k];
+      return {fillColor:s?colorFor(s):'#d9dedb',fillOpacity:.85,color:'#fff',weight:1};},
+    onEachFeature:(f,layer)=>{
+      let k=normKey(f.properties.NAME_1||f.properties.ST_NM||f.properties.name||'');
+      k=FIX[k]||k;const s=byKey[k];
+      const nm=f.properties.NAME_1||f.properties.ST_NM||f.properties.name||'';
+      if(s){
+        const o=D.states[s],p=o.pct,rk=o.rank;
+        const row=c=>`<tr><td>${c}</td><td>${p[c]?p[c].toFixed(2)+'%':'—'}</td><td><span class="rk" style="background:${RC[rk[c]]||'#999'}">${rk[c]}</span></td></tr>`;
+        layer.bindTooltip(`<div class="lbl-tip"><b>${nm}</b><table>
+          <tr style="color:#6b7a76"><td></td><td>FAD</td><td>Rank</td></tr>
+          ${row('VM')}${row('SF')}${row('DH')}${row('XB')}</table></div>`,
+          {sticky:true,className:'',opacity:1});
+        // SF rank number label centered on state
+        if(!noData(s)){
+          const c=layer.getBounds().getCenter();
+          L.marker(c,{interactive:false,icon:L.divIcon({className:'',
+            html:`<div class="map-num">${o.sf_rank}</div>`,iconSize:[18,18]})}).addTo(map);
+        }
+      } else {
+        layer.bindTooltip(`<div class="lbl-tip"><b>${nm}</b><br>No SF data</div>`,{sticky:true,opacity:1});
+      }
+    }
+  }).addTo(map);
+}
+
+function wire(){
+  document.querySelectorAll('thead th').forEach(th=>th.onclick=()=>{
+    const k=th.dataset.s; if(sort.k===k)sort.dir*=-1;
+    else{sort.k=k; sort.dir=(k==='state'||k==='sf_rank')?1:-1;}
+    document.querySelectorAll('thead th').forEach(x=>x.textContent=x.textContent.replace(/ [▾▴]/,''));
+    th.textContent+=sort.dir<0?' ▾':' ▴'; renderTable();});
+  document.getElementById('exportBtn').onclick=()=>window.print();
+}
+</script>
+</body>
+</html>
